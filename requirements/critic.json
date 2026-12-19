@@ -1,0 +1,15 @@
+{
+ "issues": [
+  "warn: kind 'helpdesk_ticket': no catch-all rule; unmatched items get the safe action",
+  "warn: rule r12 cites nothing"
+ ],
+ "model": "or-deepseek-v4-flash",
+ "repaired": 2,
+ "sections": {
+  "calls": 3,
+  "frame_repaired": false,
+  "jobs_dropped": false,
+  "rules_default": null,
+  "rules_repaired": true
+ }
+}

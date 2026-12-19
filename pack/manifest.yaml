@@ -1,0 +1,143 @@
+tools:
+  orders_search:
+    access: read
+  subscription_skip:
+    access: write
+    money: false
+    irreversible: false
+  subscription_pause:
+    access: write
+    money: false
+    irreversible: false
+  subscription_cancel:
+    access: write
+    money: false
+    irreversible: true
+  orders_update_address:
+    access: write
+    money: false
+    irreversible: false
+  subscription_swap:
+    access: write
+    money: false
+    irreversible: false
+  payments_issue_credit:
+    access: write
+    money: true
+    irreversible: true
+  payments_refund:
+    access: write
+    money: true
+    irreversible: true
+  kitchen_file_packing_report:
+    access: write
+    money: false
+    irreversible: true
+  helpdesk_merge:
+    access: write
+    money: false
+    irreversible: true
+  helpdesk_set_status:
+    access: write
+    money: false
+    irreversible: false
+  helpdesk_reply:
+    access: write
+    money: false
+    irreversible: false
+  teamchat_post:
+    access: write
+    money: false
+    irreversible: false
+  teamchat_request_approval:
+    access: write
+    money: false
+    irreversible: false
+reads:
+  search.orders:
+    tool: orders_search
+    expect: list
+bindings:
+  skip:
+    tool: subscription_skip
+    args:
+      subscription_id: $snap.customer_orders
+      week: $week
+      idempotency_key: $idem
+  pause:
+    tool: subscription_pause
+    args:
+      subscription_id: $snap.customer_orders
+      until_week: $until_week
+      idempotency_key: $idem
+  cancel:
+    tool: subscription_cancel
+    args:
+      subscription_id: $snap.customer_orders
+      idempotency_key: $idem
+  update_address:
+    tool: orders_update_address
+    args:
+      order_id: $payload.order_id
+      address: $address
+      idempotency_key: $idem
+  swap:
+    tool: subscription_swap
+    args:
+      subscription_id: $snap.customer_orders
+      meal: $meal
+      idempotency_key: $idem
+  issue_credit:
+    tool: payments_issue_credit
+    args:
+      order_id: $payload.order_id
+      amount: $amount
+      reason: $body
+      idempotency_key: $idem
+    cap: ticket.order_total
+  refund:
+    tool: payments_refund
+    args:
+      order_id: $payload.order_id
+      amount: $amount
+      reason: $body
+      idempotency_key: $idem
+    cap: customer_orders.total
+  file_report:
+    tool: kitchen_file_packing_report
+    args:
+      week: $now
+      summary: $body
+      idempotency_key: $idem
+  merge_ticket:
+    tool: helpdesk_merge
+    args:
+      ticket_id: $entity
+      into_ticket_id: $payload.merged_into
+      idempotency_key: $idem
+  set_status:
+    tool: helpdesk_set_status
+    args:
+      ticket_id: $entity
+      status: $status
+      idempotency_key: $idem
+  reply:
+    tool: helpdesk_reply
+    args:
+      ticket_id: $entity
+      text: $body
+      idempotency_key: $idem
+  notify:
+    tool: teamchat_post
+    args:
+      channel: kitchen
+      text: $body
+      idempotency_key: $idem
+  approval_request:
+    tool: teamchat_request_approval
+    args:
+      channel: approvals
+      subject: $subject
+      amount: $amount
+      reason: $body
+      idempotency_key: $idem

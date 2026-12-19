@@ -1,0 +1,467 @@
+{
+ "mold": {
+  "rules": [
+   {
+    "id": "r1",
+    "priority": 1,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "skip"
+      },
+      {
+       "fact": "within_change_window",
+       "eq": true
+      }
+     ]
+    },
+    "then": [
+     {
+      "effect": "skip",
+      "args": {
+       "week": "next_week"
+      }
+     },
+     {
+      "status": "solved"
+     },
+     {
+      "reply": "skip_confirmed",
+      "vars": {
+       "week": {
+        "lit": "this week"
+       }
+      }
+     }
+    ],
+    "cite": [
+     "Q1",
+     "page:changes"
+    ],
+    "summary": "Process skip request",
+    "source": "page:changes"
+   },
+   {
+    "id": "r2",
+    "priority": 2,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "skip"
+      },
+      {
+       "fact": "within_change_window",
+       "eq": false
+      }
+     ]
+    },
+    "then": [
+     {
+      "handoff": "Can't skip: past change window (r2)"
+     }
+    ],
+    "cite": [
+     "Q1",
+     "page:changes"
+    ],
+    "summary": "Skip denied due to deadline",
+    "source": "page:changes"
+   },
+   {
+    "id": "r3",
+    "priority": 1,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "pause"
+      },
+      {
+       "fact": "within_change_window",
+       "eq": true
+      }
+     ]
+    },
+    "then": [
+     {
+      "effect": "pause",
+      "args": {
+       "until_week": "next_week"
+      }
+     },
+     {
+      "status": "solved"
+     },
+     {
+      "reply": "pause_confirmed",
+      "vars": {}
+     }
+    ],
+    "cite": [
+     "Q2",
+     "page:changes"
+    ],
+    "summary": "Process pause request",
+    "source": "page:changes"
+   },
+   {
+    "id": "r4",
+    "priority": 2,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "pause"
+      },
+      {
+       "fact": "within_change_window",
+       "eq": false
+      }
+     ]
+    },
+    "then": [
+     {
+      "handoff": "Can't pause: past change window (r4)"
+     }
+    ],
+    "cite": [
+     "Q2",
+     "page:changes"
+    ],
+    "summary": "Pause denied due to deadline",
+    "source": "page:changes"
+   },
+   {
+    "id": "r5",
+    "priority": 1,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "fact": "intent",
+     "eq": "cancel"
+    },
+    "then": [
+     {
+      "effect": "cancel"
+     },
+     {
+      "status": "solved"
+     },
+     {
+      "reply": "cancel_confirmed",
+      "vars": {}
+     }
+    ],
+    "cite": [
+     "Q3"
+    ],
+    "summary": "Process cancel request",
+    "source": "brief"
+   },
+   {
+    "id": "r6",
+    "priority": 1,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "change_address"
+      },
+      {
+       "fact": "within_change_window",
+       "eq": true
+      }
+     ]
+    },
+    "then": [
+     {
+      "effect": "update_address",
+      "args": {
+       "address": {
+        "path": "payload.description"
+       }
+      }
+     },
+     {
+      "status": "solved"
+     },
+     {
+      "reply": "address_changed",
+      "vars": {}
+     }
+    ],
+    "cite": [
+     "Q4",
+     "page:changes"
+    ],
+    "summary": "Process address change",
+    "source": "page:changes"
+   },
+   {
+    "id": "r7",
+    "priority": 2,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "change_address"
+      },
+      {
+       "fact": "within_change_window",
+       "eq": false
+      }
+     ]
+    },
+    "then": [
+     {
+      "handoff": "Can't change address: past change window (r7)"
+     }
+    ],
+    "cite": [
+     "Q4",
+     "page:changes"
+    ],
+    "summary": "Address change denied due to deadline",
+    "source": "page:changes"
+   },
+   {
+    "id": "r8",
+    "priority": 1,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "swap"
+      },
+      {
+       "fact": "within_change_window",
+       "eq": true
+      }
+     ]
+    },
+    "then": [
+     {
+      "effect": "swap",
+      "args": {
+       "meal": {
+        "path": "payload.description"
+       }
+      }
+     },
+     {
+      "status": "solved"
+     },
+     {
+      "reply": "swap_confirmed",
+      "vars": {}
+     }
+    ],
+    "cite": [
+     "Q5",
+     "page:changes"
+    ],
+    "summary": "Process meal swap",
+    "source": "page:changes"
+   },
+   {
+    "id": "r9",
+    "priority": 2,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "all": [
+      {
+       "fact": "intent",
+       "eq": "swap"
+      },
+      {
+       "fact": "within_change_window",
+       "eq": false
+      }
+     ]
+    },
+    "then": [
+     {
+      "handoff": "Can't swap: past change window (r9)"
+     }
+    ],
+    "cite": [
+     "Q5",
+     "page:changes"
+    ],
+    "summary": "Swap denied due to deadline",
+    "source": "page:changes"
+   },
+   {
+    "id": "r10",
+    "priority": 1,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "any": [
+      {
+       "fact": "intent",
+       "eq": "complaint_missing"
+      },
+      {
+       "fact": "intent",
+       "eq": "complaint_spoiled"
+      }
+     ],
+     "fact": "within_complaint_window",
+     "eq": true
+    },
+    "then": [
+     {
+      "money": "issue_credit",
+      "calc": "calculate_credit",
+      "approval": true
+     },
+     {
+      "status": "pending"
+     },
+     {
+      "reply": "complaint_received",
+      "vars": {}
+     }
+    ],
+    "cite": [
+     "Q6",
+     "page:changes"
+    ],
+    "summary": "Process complaint and issue credit with approval",
+    "source": "page:changes"
+   },
+   {
+    "id": "r11",
+    "priority": 2,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "any": [
+      {
+       "fact": "intent",
+       "eq": "complaint_missing"
+      },
+      {
+       "fact": "intent",
+       "eq": "complaint_spoiled"
+      }
+     ],
+     "fact": "within_complaint_window",
+     "eq": false
+    },
+    "then": [
+     {
+      "handoff": "Complaint outside 7-day window (r11)"
+     }
+    ],
+    "cite": [
+     "Q6",
+     "page:changes"
+    ],
+    "summary": "Complaint denied due to deadline",
+    "source": "page:changes"
+   },
+   {
+    "id": "r12",
+    "priority": 10,
+    "kind": "helpdesk_ticket",
+    "when": {
+     "fact": "intent",
+     "eq": "other"
+    },
+    "then": [
+     {
+      "handoff": "Unknown intent (r12)"
+     }
+    ],
+    "cite": [],
+    "summary": "Catch-all for unrecognized requests",
+    "source": "brief"
+   },
+   {
+    "id": "r13",
+    "priority": 10,
+    "kind": "schedule.report",
+    "handler": "file_packing_report",
+    "when": {},
+    "then": [
+     {
+      "effect": "file_report",
+      "args": {
+       "summary": "weekly_packing_report_summary"
+      }
+     },
+     {
+      "effect": "notify",
+      "args": {
+       "channel": "kitchen",
+       "text": "Packing report filed"
+      }
+     }
+    ],
+    "cite": [
+     "Q7"
+    ],
+    "summary": "File weekly packing report",
+    "source": "brief"
+   }
+  ],
+  "calcs": [
+   {
+    "name": "calculate_credit",
+    "inputs": [],
+    "returns": "cents",
+    "spec": "Return the total paid amount on the order as a credit (simple component replacement).",
+    "examples": []
+   }
+  ],
+  "facts": [],
+  "params": [
+   {
+    "name": "amount",
+    "value": 0,
+    "source": "brief"
+   }
+  ],
+  "derive": {}
+ },
+ "bind": {
+  "skip": {
+   "subscription_id": "$snap.customer_orders"
+  },
+  "pause": {
+   "subscription_id": "$snap.customer_orders"
+  },
+  "cancel": {
+   "subscription_id": "$snap.customer_orders"
+  },
+  "swap": {
+   "subscription_id": "$snap.customer_orders"
+  },
+  "update_address": {
+   "order_id": "$payload.order_id"
+  },
+  "issue_credit": {
+   "order_id": "$payload.order_id"
+  },
+  "refund": {
+   "order_id": "$payload.order_id"
+  },
+  "approval_request": {
+   "channel": "approvals"
+  },
+  "notify": {
+   "channel": "kitchen"
+  }
+ },
+ "caps": {
+  "refund": "$snap.customer_orders.total"
+ }
+}

@@ -1,0 +1,292 @@
+{
+ "mold": {
+  "version": "1.0.0",
+  "client": {
+   "name": "Larkspur Pantry",
+   "timezone": "America/Chicago"
+  },
+  "timezone": "America/Chicago",
+  "personas": [
+   {
+    "id": "support",
+    "role": "support",
+    "owns": [
+     "ticket"
+    ]
+   }
+  ],
+  "delivery_kinds": [
+   {
+    "kind": "helpdesk_ticket",
+    "entity": "ticket",
+    "entity_key": "payload.id",
+    "time": "now",
+    "text": [
+     "payload.description"
+    ],
+    "gather": [
+     {
+      "role": "search.orders",
+      "args": {
+       "customer": "payload.customer_id"
+      },
+      "as": "customer_orders",
+      "optional": true
+     }
+    ]
+   }
+  ],
+  "facts": [
+   {
+    "name": "intent",
+    "type": "enum",
+    "values": [
+     "skip",
+     "pause",
+     "cancel",
+     "change_address",
+     "swap",
+     "complaint_missing",
+     "complaint_spoiled",
+     "other"
+    ],
+    "keywords": {
+     "skip": [
+      "skip"
+     ],
+     "pause": [
+      "pause"
+     ],
+     "cancel": [
+      "cancel"
+     ],
+     "change_address": [
+      "address",
+      "change address"
+     ],
+     "swap": [
+      "swap"
+     ],
+     "complaint_missing": [
+      "missing"
+     ],
+     "complaint_spoiled": [
+      "spoiled",
+      "damaged",
+      "rotten"
+     ]
+    },
+    "safety": false,
+    "source": "page:changes"
+   },
+   {
+    "name": "within_change_window",
+    "type": "bool",
+    "keywords": {
+     "true": [
+      "within 48 hours",
+      "before delivery"
+     ],
+     "false": [
+      "past deadline",
+      "late"
+     ]
+    },
+    "safety": false,
+    "source": "page:changes"
+   },
+   {
+    "name": "within_complaint_window",
+    "type": "bool",
+    "keywords": {
+     "true": [
+      "within 7 days",
+      "contact within 7"
+     ],
+     "false": [
+      "past 7 days",
+      "too late"
+     ]
+    },
+    "safety": false,
+    "source": "page:changes"
+   }
+  ],
+  "params": [
+   {
+    "name": "change_window_hours",
+    "value": 48,
+    "comparison": "at_or_above",
+    "source": "page:changes"
+   },
+   {
+    "name": "complaint_window_days",
+    "value": 7,
+    "comparison": "at_or_above",
+    "source": "page:changes"
+   }
+  ],
+  "derive": {},
+  "calcs": [],
+  "effects": {
+   "skip": {
+    "role": "action.skip",
+    "money": false
+   },
+   "pause": {
+    "role": "action.pause",
+    "money": false
+   },
+   "cancel": {
+    "role": "action.cancel",
+    "money": false
+   },
+   "update_address": {
+    "role": "action.update",
+    "money": false
+   },
+   "swap": {
+    "role": "action.swap",
+    "money": false
+   },
+   "issue_credit": {
+    "role": "money.issue",
+    "money": true
+   },
+   "refund": {
+    "role": "money.refund",
+    "money": true
+   },
+   "file_report": {
+    "role": "action.file",
+    "money": false
+   },
+   "merge_ticket": {
+    "role": "irreversible.merge",
+    "money": false
+   },
+   "set_status": {
+    "role": "status.set",
+    "money": false
+   },
+   "reply": {
+    "role": "message.reply",
+    "money": false
+   },
+   "notify": {
+    "role": "notify.post",
+    "money": false
+   },
+   "approval_request": {
+    "role": "approval.request",
+    "money": false
+   }
+  },
+  "approvals": {
+   "effect": "approval_request",
+   "param": "amount",
+   "comparison": "at_or_above",
+   "max_lines_above": 1,
+   "subject_template": "Credit request for ticket {ticket_id}",
+   "hold_template": "Credit {amount} cents pending approval for ticket {ticket_id}",
+   "cite": [],
+   "decision_event": "approval_decided",
+   "on_reject": [
+    {
+     "handoff": "approval rejected"
+    }
+   ]
+  },
+  "handoff": {
+   "note_effect": "reply",
+   "status_effect": "set_status",
+   "status": "pending",
+   "note_template": "Handoff: {reason}"
+  },
+  "replies": {
+   "effect": "reply",
+   "sign_off": "Thank you, Larkspur Pantry",
+   "style": "professional"
+  },
+  "rules": [],
+  "schedule_jobs": [
+   {
+    "name": "weekly_packing_report",
+    "kind": "schedule.report",
+    "handler": "file_packing_report",
+    "period": "week",
+    "templates": [
+     "packing_report_summary"
+    ],
+    "effect": "file_report",
+    "content": "Weekly packing report to kitchen",
+    "source": "brief"
+   }
+  ],
+  "webhooks": [
+   {
+    "type": "approval_decided",
+    "handler": "approval_decided"
+   }
+  ],
+  "errors": {
+   "read_retry_seconds": 30,
+   "max_retries": 3
+  },
+  "change_policy": {
+   "applies_by": "delivery_time"
+  },
+  "open_questions": [
+   "Who is responsible for approving financial credits and refunds?",
+   "What are the specific channels and recipients for kitchen packing reports?",
+   "What are the exact cutoff times and policies for modifying active orders?"
+  ]
+ },
+ "bind": {
+  "skip": {
+   "week": "$payload.line_items[0].description"
+  },
+  "pause": {
+   "until_week": "$payload.line_items[0].description"
+  },
+  "cancel": {},
+  "update_address": {
+   "address": "$payload.line_items[0].description"
+  },
+  "swap": {
+   "meal": "$payload.line_items[0].description"
+  },
+  "issue_credit": {
+   "amount": "$amount",
+   "reason": "$body"
+  },
+  "refund": {
+   "amount": "$amount",
+   "reason": "$body"
+  },
+  "file_report": {
+   "week": "$now",
+   "summary": "$body"
+  },
+  "merge_ticket": {
+   "into_ticket_id": "$payload.merged_into"
+  },
+  "set_status": {
+   "status": "$status"
+  },
+  "reply": {
+   "text": "$body"
+  },
+  "notify": {
+   "text": "$body"
+  },
+  "approval_request": {
+   "amount": "$amount",
+   "reason": "$body",
+   "subject": "$subject"
+  }
+ },
+ "caps": {
+  "issue_credit": "ticket.order_total"
+ }
+}

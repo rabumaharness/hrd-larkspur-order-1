@@ -1,0 +1,378 @@
+version: 1.0.0
+client:
+  name: Larkspur Pantry
+  timezone: America/Chicago
+timezone: America/Chicago
+personas:
+- id: support
+  role: support
+  owns:
+  - ticket
+delivery_kinds:
+- kind: helpdesk_ticket
+  entity: ticket
+  entity_key: payload.id
+  gather:
+  - role: search.orders
+    args:
+      customer: payload.customer_id
+    as: customer_orders
+    optional: true
+  text:
+  - payload.description
+  time: now
+facts:
+- source: page:changes
+  name: intent
+  type: enum
+  values:
+  - skip
+  - pause
+  - cancel
+  - change_address
+  - swap
+  - complaint_missing
+  - complaint_spoiled
+  - other
+  keywords:
+    skip:
+    - skip
+    pause:
+    - pause
+    cancel:
+    - cancel
+    change_address:
+    - address
+    - change address
+    swap:
+    - swap
+    complaint_missing:
+    - missing
+    complaint_spoiled:
+    - spoiled
+    - damaged
+    - rotten
+- source: page:changes
+  name: within_change_window
+  type: bool
+  keywords:
+    'true':
+    - within 48 hours
+    - before delivery
+    'false':
+    - past deadline
+    - late
+- source: page:changes
+  name: within_complaint_window
+  type: bool
+  keywords:
+    'true':
+    - within 7 days
+    - contact within 7
+    'false':
+    - past 7 days
+    - too late
+params:
+- source: page:changes
+  name: change_window_hours
+  value: 48
+  comparison: at_or_above
+- source: page:changes
+  name: complaint_window_days
+  value: 7
+  comparison: at_or_above
+- source: brief
+  name: amount
+  value: 0
+rules:
+- source: page:changes
+  id: r1
+  priority: 1
+  kind: helpdesk_ticket
+  when:
+    all:
+    - fact: intent
+      eq: skip
+    - fact: within_change_window
+      eq: true
+  then:
+  - effect: skip
+    args:
+      week: next_week
+  - status: solved
+  - reply: skip_confirmed
+    vars:
+      week:
+        lit: this week
+  cite:
+  - Q1
+  - page:changes
+  summary: Process skip request
+- source: page:changes
+  id: r2
+  priority: 2
+  kind: helpdesk_ticket
+  when:
+    all:
+    - fact: intent
+      eq: skip
+    - fact: within_change_window
+      eq: false
+  then:
+  - handoff: 'Can''t skip: past change window (r2)'
+  cite:
+  - Q1
+  - page:changes
+  summary: Skip denied due to deadline
+- source: page:changes
+  id: r3
+  priority: 1
+  kind: helpdesk_ticket
+  when:
+    all:
+    - fact: intent
+      eq: pause
+    - fact: within_change_window
+      eq: true
+  then:
+  - effect: pause
+    args:
+      until_week: next_week
+  - status: solved
+  - reply: pause_confirmed
+    vars: {}
+  cite:
+  - Q2
+  - page:changes
+  summary: Process pause request
+- source: page:changes
+  id: r4
+  priority: 2
+  kind: helpdesk_ticket
+  when:
+    all:
+    - fact: intent
+      eq: pause
+    - fact: within_change_window
+      eq: false
+  then:
+  - handoff: 'Can''t pause: past change window (r4)'
+  cite:
+  - Q2
+  - page:changes
+  summary: Pause denied due to deadline
+- source: brief
+  id: r5
+  priority: 1
+  kind: helpdesk_ticket
+  when:
+    fact: intent
+    eq: cancel
+  then:
+  - effect: cancel
+  - status: solved
+  - reply: cancel_confirmed
+    vars: {}
+  cite:
+  - Q3
+  summary: Process cancel request
+- source: page:changes
+  id: r6
+  priority: 1
+  kind: helpdesk_ticket
+  when:
+    all:
+    - fact: intent
+      eq: change_address
+    - fact: within_change_window
+      eq: true
+  then:
+  - effect: update_address
+    args:
+      address:
+        path: payload.description
+  - status: solved
+  - reply: address_changed
+    vars: {}
+  cite:
+  - Q4
+  - page:changes
+  summary: Process address change
+- source: page:changes
+  id: r7
+  priority: 2
+  kind: helpdesk_ticket
+  when:
+    all:
+    - fact: intent
+      eq: change_address
+    - fact: within_change_window
+      eq: false
+  then:
+  - handoff: 'Can''t change address: past change window (r7)'
+  cite:
+  - Q4
+  - page:changes
+  summary: Address change denied due to deadline
+- source: page:changes
+  id: r8
+  priority: 1
+  kind: helpdesk_ticket
+  when:
+    all:
+    - fact: intent
+      eq: swap
+    - fact: within_change_window
+      eq: true
+  then:
+  - effect: swap
+    args:
+      meal:
+        path: payload.description
+  - status: solved
+  - reply: swap_confirmed
+    vars: {}
+  cite:
+  - Q5
+  - page:changes
+  summary: Process meal swap
+- source: page:changes
+  id: r9
+  priority: 2
+  kind: helpdesk_ticket
+  when:
+    all:
+    - fact: intent
+      eq: swap
+    - fact: within_change_window
+      eq: false
+  then:
+  - handoff: 'Can''t swap: past change window (r9)'
+  cite:
+  - Q5
+  - page:changes
+  summary: Swap denied due to deadline
+- source: page:changes
+  id: r10
+  priority: 1
+  kind: helpdesk_ticket
+  when:
+    any:
+    - fact: intent
+      eq: complaint_missing
+    - fact: intent
+      eq: complaint_spoiled
+    fact: within_complaint_window
+    eq: true
+  then:
+  - money: issue_credit
+    calc: calculate_credit
+    approval: true
+  - status: pending
+  - reply: complaint_received
+    vars: {}
+  cite:
+  - Q6
+  - page:changes
+  summary: Process complaint and issue credit with approval
+- source: page:changes
+  id: r11
+  priority: 2
+  kind: helpdesk_ticket
+  when:
+    any:
+    - fact: intent
+      eq: complaint_missing
+    - fact: intent
+      eq: complaint_spoiled
+    fact: within_complaint_window
+    eq: false
+  then:
+  - handoff: Complaint outside 7-day window (r11)
+  cite:
+  - Q6
+  - page:changes
+  summary: Complaint denied due to deadline
+- source: brief
+  id: r12
+  priority: 10
+  kind: helpdesk_ticket
+  when:
+    fact: intent
+    eq: other
+  then:
+  - handoff: Unknown intent (r12)
+  summary: Catch-all for unrecognized requests
+calcs:
+- name: calculate_credit
+  spec: Return the total paid amount on the order as a credit (simple component replacement).
+effects:
+  skip:
+    role: action.skip
+  pause:
+    role: action.pause
+  cancel:
+    role: action.cancel
+  update_address:
+    role: action.update
+  swap:
+    role: action.swap
+  issue_credit:
+    role: money.issue
+    money: true
+  refund:
+    role: money.refund
+    money: true
+  file_report:
+    role: action.file
+  merge_ticket:
+    role: irreversible.merge
+  set_status:
+    role: status.set
+  reply:
+    role: message.reply
+  notify:
+    role: notify.post
+  approval_request:
+    role: approval.request
+approvals:
+  effect: approval_request
+  param: amount
+  comparison: at_or_above
+  subject_template: Credit request for ticket {ticket_id}
+  hold_template: Credit {amount} cents pending approval for ticket {ticket_id}
+  on_reject:
+  - handoff: approval rejected
+  decision_event: approval_decided
+handoff:
+  note_effect: reply
+  status: pending
+  note_template: 'Handoff: {reason}'
+replies:
+  sign_off: Thank you, Larkspur Pantry
+  style: professional
+schedule_jobs:
+- name: weekly_packing_report
+  kind: schedule.report
+  handler: file_packing_report
+  period: week
+  templates:
+  - packing_report_summary
+  effect: file_report
+  content: Weekly packing report to kitchen; File weekly packing report
+  source: brief
+webhooks:
+- type: approval_decided
+  handler: approval_decided
+change_policy:
+  applies_by: delivery_time
+errors:
+  read_retry_seconds: 30
+  max_retries: 3
+open_questions:
+- Who is responsible for approving financial credits and refunds?
+- What are the specific channels and recipients for kitchen packing reports?
+- What are the exact cutoff times and policies for modifying active orders?
+- 'warn: kind ''helpdesk_ticket'': no catch-all rule; unmatched items get the safe
+  action'
+- 'warn: rule r12 cites nothing'

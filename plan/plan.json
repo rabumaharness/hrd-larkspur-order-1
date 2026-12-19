@@ -2,21 +2,19 @@
  "built_for": "1.0.0",
  "items": [
   {
-   "attempts": 3,
+   "attempts": 1,
    "hash": "2becc44d4513ea0c",
    "id": "calc:calculate_credit",
    "issue": 1,
    "kind": "calc",
    "models": [
-    "or-deepseek-v4-flash",
-    "or-deepseek-v4-flash",
-    "or-deepseek-v4-pro"
+    "or-deepseek-v4-flash"
    ],
    "name": "calculate_credit",
    "rules": [
     "r10"
    ],
-   "status": "unsupported",
+   "status": "built",
    "title": "Calc calculate_credit: Return the total paid amount on the order as a credit (simple component replace…"
   },
   {

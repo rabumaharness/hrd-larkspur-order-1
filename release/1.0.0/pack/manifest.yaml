@@ -1,0 +1,19 @@
+tools:
+  helpdesk_reply:
+    access: write
+  helpdesk_set_status:
+    access: write
+reads: {}
+bindings:
+  note:
+    tool: helpdesk_reply
+    args:
+      ticket_id: $entity
+      text: $body
+      idempotency_key: $idem
+  set_status:
+    tool: helpdesk_set_status
+    args:
+      ticket_id: $entity
+      status: $status
+      idempotency_key: $idem

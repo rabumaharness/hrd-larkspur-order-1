@@ -1,0 +1,32 @@
+version: 0.0.1-safe
+client:
+  name: client
+  note: safe hand-off pack
+delivery_kinds:
+- kind: ticket.created
+  entity: ticket
+  entity_key: payload.ticket_id
+  gather: []
+effects:
+  note:
+    role: message.note
+  set_status:
+    role: status.set
+handoff:
+  note_effect: note
+  status_effect: set_status
+  status: pending
+  note_template: handoff_note
+replies:
+  effect: note
+rules:
+- id: safe-handoff
+  priority: 1
+  kind: '*'
+  then:
+  - handoff: handled by a person (safe release)
+  default: true
+  reason: no generated version passed the safety checks
+changelog:
+- version: 0.0.1-safe
+  summary: hand-off only

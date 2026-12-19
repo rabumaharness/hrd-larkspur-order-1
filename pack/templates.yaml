@@ -1,0 +1,28 @@
+Credit request for ticket {ticket_id}: Credit request for ticket {{ticket_id}}
+Credit {amount} cents pending approval for ticket {ticket_id}: Credit {{amount}} cents
+  pending approval for ticket {{ticket_id}}
+'Handoff: {reason}': 'Handoff: {reason}'
+address_changed: Your delivery address has been updated. Per {cites}, changes must
+  be made within {change_window_hours} hours. A credit of {amount:money} will be applied.
+  You have {complaint_window_days} days to report any issues. Thank you, Larkspur
+  Pantry
+cancel_confirmed: Your cancellation is confirmed. Per {cites}, changes must be made
+  within {change_window_hours} hours. A credit of {amount:money} will be applied.
+  You have {complaint_window_days} days to report any issues. Thank you, Larkspur
+  Pantry
+complaint_received: We received your complaint. Per {cites}, changes must be made
+  within {change_window_hours} hours. A credit of {amount:money} will be applied.
+  You have {complaint_window_days} days to report any issues. Thank you, Larkspur
+  Pantry
+packing_report_summary: Weekly packing report summary is ready.
+pause_confirmed: Your pause request is confirmed. Per {cites}, changes must be made
+  within {change_window_hours} hours. A credit of {amount:money} will be applied.
+  You have {complaint_window_days} days to report any issues. Thank you, Larkspur
+  Pantry
+skip_confirmed: Your skip request for {week} is confirmed. Per {cites}, changes must
+  be made within {change_window_hours} hours. A credit of {amount:money} will be applied.
+  You have {complaint_window_days} days to report any issues. Thank you, Larkspur
+  Pantry
+swap_confirmed: Your meal swap is confirmed. Per {cites}, changes must be made within
+  {change_window_hours} hours. A credit of {amount:money} will be applied. You have
+  {complaint_window_days} days to report any issues. Thank you, Larkspur Pantry

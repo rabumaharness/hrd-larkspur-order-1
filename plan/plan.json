@@ -1,35 +1,53 @@
 {
+ "built_for": "1.0.0",
  "items": [
   {
+   "attempts": 3,
    "hash": "2becc44d4513ea0c",
    "id": "calc:calculate_credit",
    "issue": 1,
    "kind": "calc",
+   "models": [
+    "or-deepseek-v4-flash",
+    "or-deepseek-v4-flash",
+    "or-deepseek-v4-pro"
+   ],
    "name": "calculate_credit",
    "rules": [
     "r10"
    ],
-   "status": "todo",
+   "status": "unsupported",
    "title": "Calc calculate_credit: Return the total paid amount on the order as a credit (simple component replace…"
   },
   {
+   "attempts": 1,
+   "fallback": false,
    "hash": "8b699e118156201b",
    "id": "templates",
    "issue": 2,
    "kind": "templates",
+   "models": [
+    "or-deepseek-v4-flash"
+   ],
    "name": "templates",
    "rules": [],
-   "status": "todo",
+   "status": "built",
    "title": "Reply templates (10)"
   },
   {
+   "attempts": 3,
    "hash": "f70576e24ee7bd92",
    "id": "job:file_packing_report",
    "issue": 3,
    "kind": "job",
+   "models": [
+    "or-deepseek-v4-flash",
+    "or-deepseek-v4-flash",
+    "or-deepseek-v4-pro"
+   ],
    "name": "file_packing_report",
    "rules": [],
-   "status": "todo",
+   "status": "built",
    "title": "Schedule job weekly_packing_report (schedule.report)"
   }
  ],

@@ -1,0 +1,38 @@
+{
+ "items": [
+  {
+   "hash": "2becc44d4513ea0c",
+   "id": "calc:calculate_credit",
+   "issue": 1,
+   "kind": "calc",
+   "name": "calculate_credit",
+   "rules": [
+    "r10"
+   ],
+   "status": "todo",
+   "title": "Calc calculate_credit: Return the total paid amount on the order as a credit (simple component replace…"
+  },
+  {
+   "hash": "8b699e118156201b",
+   "id": "templates",
+   "issue": 2,
+   "kind": "templates",
+   "name": "templates",
+   "rules": [],
+   "status": "todo",
+   "title": "Reply templates (10)"
+  },
+  {
+   "hash": "f70576e24ee7bd92",
+   "id": "job:file_packing_report",
+   "issue": 3,
+   "kind": "job",
+   "name": "file_packing_report",
+   "rules": [],
+   "status": "todo",
+   "title": "Schedule job weekly_packing_report (schedule.report)"
+  }
+ ],
+ "mold_version": "1.0.0",
+ "removed": []
+}
